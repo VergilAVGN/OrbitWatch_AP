@@ -1,0 +1,122 @@
+name: orbitwatch
+
+services:
+  # ---------- stateful services (ready-made images) ----------
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: redis-server --appendonly yes
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # ---------- our own services (built from Dockerfiles) ----------
+  worker:
+    build: ./worker
+    environment:
+      REDIS_HOST: redis
+      QUEUE_NAME: ${QUEUE_NAME}
+      TIME_SCALE: ${TIME_SCALE}
+      INTERVAL_SEC: ${INTERVAL_SEC}
+      INCLINATION_DEG: ${INCLINATION_DEG}
+      INITIAL_SOC: ${INITIAL_SOC}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  tracker:
+    build: ./tracker
+    environment:
+      REDIS_HOST: redis
+      QUEUE_NAME: ${QUEUE_NAME}
+      DEFAULT_TRACKED: ${DEFAULT_TRACKED}
+      TRACKER_INTERVAL_SEC: ${TRACKER_INTERVAL_SEC}
+      TRACK_ORBITS: ${TRACK_ORBITS}
+      MAX_TRACK_MIN: ${MAX_TRACK_MIN}
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      QUEUE_NAME: ${QUEUE_NAME}
+      MAX_TRACKED: ${MAX_TRACKED}
+      TRACK_ORBITS: ${TRACK_ORBITS}
+      MAX_TRACK_MIN: ${MAX_TRACK_MIN}
+      SIM_TRACK_POINTS: ${SIM_TRACK_POINTS}
+      MAX_TRACK_POINTS: ${MAX_TRACK_POINTS}
+    ports:
+      - "${BACKEND_PORT}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------- admin panels ----------
+  adminer:
+    image: adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "${ADMINER_PORT}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  redis-ui:
+    image: rediscommander/redis-commander
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "${REDIS_UI_PORT}:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

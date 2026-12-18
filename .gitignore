@@ -1,0 +1,20 @@
+# Local environment configuration
+.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# macOS
+.DS_Store
