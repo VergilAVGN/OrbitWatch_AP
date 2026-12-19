@@ -219,3 +219,4 @@ The simulator uses simplified orbit, battery, and eclipse models. Real-satellite
 - Orbital elements: [CelesTrak](https://celestrak.org).
 - Map tiles: [OpenStreetMap](https://www.openstreetmap.org/copyright); map rendering by [Leaflet](https://leafletjs.com).
 - Orbit propagation: the [sgp4](https://pypi.org/project/sgp4/) library.
+- Orbital object icons (probes and stations): extracted from **Kerbal Space Program** (Squad / Private Division) and used strictly for non-commercial, educational purposes.

@@ -7,11 +7,11 @@ OrbitWatch to aplikacja do wizualizacji pozycji satelitów i ich telemetrii w cz
 
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat&logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat&logo=redis&logoColor=white)](https://redis.io/) [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/) [![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=flat&logo=vite&logoColor=white)](https://vite.dev/) [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com/) [![Docker Compose](https://img.shields.io/badge/Docker_Compose-ready-2496ED?style=flat&logo=docker&logoColor=white)](https://docs.docker.com/compose/) [![Nginx](https://img.shields.io/badge/Nginx-alpine-009639?style=flat&logo=nginx&logoColor=white)](https://nginx.org/) [![SGP4](https://img.shields.io/badge/SGP4-2.x-6B7280?style=flat)](https://pypi.org/project/sgp4/)
 
-Cały stos działa w kontenerach Docker Compose i uruchamia się poleceniem `docker compose up -d`.
+Cały system działa w kontenerach Docker Compose i uruchamia się poleceniem `docker compose up -d`.
 
-## Architektura stosu
+## Architektura systemu
 
-Cały stos jest uruchamiany przez Docker Compose:
+Cały system jest uruchamiany przez Docker Compose:
 
 - **Frontend** — aplikacja React z mapą Leaflet; Nginx serwuje zbudowaną aplikację i przekazuje żądania `/api/` do backendu.
 - **Backend** — API FastAPI. Odczytuje dane z PostgreSQL i Redis, udostępnia endpointy dla interfejsu oraz pobiera elementy orbitalne z CelesTrak.
@@ -219,3 +219,4 @@ Symulator korzysta z uproszczonego modelu orbity, baterii i cienia. Dokładnoś�
 - Elementy orbitalne: [CelesTrak](https://celestrak.org).
 - Kafelki mapy: [OpenStreetMap](https://www.openstreetmap.org/copyright); mapa renderowana przez [Leaflet](https://leafletjs.com).
 - Propagacja orbit: biblioteka [sgp4](https://pypi.org/project/sgp4/).
+- Ikony obiektów orbitalnych (sondy i stacje): pochodzą z gry **Kerbal Space Program** (Squad / Private Division) i są używane wyłącznie w celach edukacyjnych oraz niekomercyjnych.
